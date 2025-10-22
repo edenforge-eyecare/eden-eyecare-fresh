@@ -1,0 +1,58 @@
+~/workspace$ # Clean up the repository
+git gc --prune=now
+
+# Try pushing again
+git push -u origin dev
+Enumerating objects: 2983, done.
+Counting objects: 100% (2983/2983), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (2578/2578), done.
+Writing objects: 100% (2983/2983), done.
+Total 2983 (delta 1622), reused 650 (delta 93), pack-reused 0 (from 0)
+Enumerating objects: 2777, done.
+Counting objects: 100% (2777/2777), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (1097/1097), done.
+Writing objects: 100% (2777/2777), 51.02 MiB | 5.52 MiB/s, done.
+Total 2777 (delta 1486), reused 2647 (delta 1368), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1486/1486), done.
+remote: fatal: did not receive expected object 5dfb766f6bb50ea2a860282e4abf5f3824f2495d
+error: remote unpack failed: index-pack failed
+To https://github.com/edenforge-eyecare/eden-eyecare.git
+ ! [remote rejected] dev -> dev (failed)
+error: failed to push some refs to 'https://github.com/edenforge-eyecare/eden-eyecare.git'
+~/workspace$ # Force push to override remote
+git push -u origin dev --force
+Enumerating objects: 2777, done.
+Counting objects: 100% (2777/2777), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (1097/1097), done.
+Writing objects: 100% (2777/2777), 51.02 MiB | 5.59 MiB/s, done.
+Total 2777 (delta 1487), reused 2647 (delta 1368), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1487/1487), done.
+remote: fatal: did not receive expected object 5dfb766f6bb50ea2a860282e4abf5f3824f2495d
+error: remote unpack failed: index-pack failed
+To https://github.com/edenforge-eyecare/eden-eyecare.git
+ ! [remote rejected] dev -> dev (failed)
+error: failed to push some refs to 'https://github.com/edenforge-eyecare/eden-eyecare.git'
+~/workspace$ # Create a new branch from current state
+git checkout -b dev-fresh
+
+# Push the new branch
+git push -u origin dev-fresh
+
+# Then on GitHub, you can rename dev-fresh to dev if needed
+Switched to a new branch 'dev-fresh'
+Enumerating objects: 2777, done.
+Counting objects: 100% (2777/2777), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (1097/1097), done.
+Writing objects: 100% (2777/2777), 51.02 MiB | 5.71 MiB/s, done.
+Total 2777 (delta 1485), reused 2647 (delta 1368), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1485/1485), done.
+remote: fatal: did not receive expected object 5dfb766f6bb50ea2a860282e4abf5f3824f2495d
+error: remote unpack failed: index-pack failed
+To https://github.com/edenforge-eyecare/eden-eyecare.git
+ ! [remote rejected] dev-fresh -> dev-fresh (failed)
+error: failed to push some refs to 'https://github.com/edenforge-eyecare/eden-eyecare.git'
+~/workspace$ 

@@ -1,0 +1,146 @@
+/* WCAG 2.1 AA Accessibility Enhancements */
+
+/* Enhanced Focus Indicators - WCAG 2.1 Success Criterion 2.4.7 */
+*:focus {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
+
+/* Skip to Main Content Link - WCAG 2.1 Success Criterion 2.4.1 */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: #059669;
+  color: white;
+  padding: 8px 16px;
+  text-decoration: none;
+  z-index: 10000;
+  font-weight: 600;
+  border-radius: 0 0 4px 0;
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* Keyboard Navigation Enhancements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
+
+/* Screen Reader Only Text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Accessible Headings - Ensure Proper Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  *:focus-visible {
+    outline-width: 3px;
+    outline-color: #000;
+  }
+  
+  button, a {
+    border: 1px solid currentColor;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch Target Size - WCAG 2.1 Success Criterion 2.5.5 (AAA but good practice) */
+button,
+a,
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Text Spacing - WCAG 2.1 Success Criterion 1.4.12 */
+p,
+li,
+td,
+th {
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
+/* Color Contrast - Ensure minimum 4.5:1 ratio for normal text */
+body {
+  color: #1f2937; /* Sufficient contrast on white background */
+}
+
+/* Aria Live Region Styling */
+[role="status"],
+[role="alert"],
+[aria-live] {
+  position: relative;
+}
+
+/* Interactive Element States */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Link Underlines for Better Identification */
+a:not([class*="button"]):not([class*="btn"]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:not([class*="button"]):not([class*="btn"]):hover {
+  text-decoration-thickness: 2px;
+}

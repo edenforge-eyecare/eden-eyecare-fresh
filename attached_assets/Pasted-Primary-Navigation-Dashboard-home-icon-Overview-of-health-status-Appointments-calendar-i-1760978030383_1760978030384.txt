@@ -1,0 +1,127 @@
+Primary Navigation:
+
+Dashboard (home icon) - Overview of health status
+
+Appointments (calendar icon)
+
+Schedule new appointment
+
+View upcoming appointments
+
+Appointment history
+
+Messages (envelope icon) - Secure provider communication
+
+Medical Records (folder icon with expandable sub-menu)
+
+Vision Test Results
+
+Eye Examination History
+
+Imaging (OCT, Visual Field, Fundus Photography)
+
+Visit Summaries
+
+Problem List (Glaucoma, Cataracts, etc.)
+
+Prescriptions (pill bottle icon)
+
+Current medications
+
+Prescription history
+
+Refill requests
+
+Eyewear prescriptions
+
+Billing & Payments (receipt icon)
+
+Health Education (book icon) - Eye care resources
+
+Settings (gear icon)
+
+Design Specifications:​
+
+Background: Healthcare blue (#253B80) or custom brand color
+
+Active state: Highlighted background with 8px left border accent
+
+Icons: 20-24px with 16px spacing from text labels
+
+Font: Roboto or Inter, 14-16px for labels
+
+Hover effects: Subtle background color change
+
+3. Eye Care-Specific Clinical Features
+Ophthalmology Imaging & Test Results
+Visual Field Test Results Viewer:​
+
+Side-by-side comparison across 3 different test dates​
+
+Interactive maps showing sensitivity loss patterns
+
+Progression analysis with trend indicators
+
+Patient-friendly explanations of results alongside clinical data​
+
+Export functionality for second opinions
+
+OCT Scan Viewer:​
+
+Layer-by-layer visualization (retinal nerve fiber layer, ganglion cell complex)​
+
+Zoom and pan capabilities with measurement tools​
+
+Annotation features for patient education​
+
+Historical comparison to track changes over time​
+
+3D rendering of optic nerve structure
+
+Fundus Photography Gallery:​
+
+Chronological image gallery with thumbnails
+
+Before/after comparisons for surgical outcomes
+
+Annotated images highlighting areas of concern
+
+Secure sharing with referring doctors
+
+Vision Prescription Tracking:​
+
+Historical prescription changes (refractive error progression)
+
+Visual acuity trends over time with charts
+
+Contact lens prescription management
+
+Eyewear ordering integration with optical shop​
+
+4. Appointment Management Excellence
+Seamless Scheduling Experience
+Real-Time Availability Calendar:​
+
+Live slot availability across multiple providers
+
+Appointment type selection (comprehensive exam, follow-up, emergency)
+
+Provider preference selection
+
+Waitlist notifications for earlier openings
+
+Self-service rescheduling without phone calls​
+
+Multi-Channel Reminder System:​
+
+Implement 4-stage reminder protocol:​
+
+At Scheduling: Immediate confirmation email/SMS
+
+Weekly: Reminder 7+ days before (for monthly appointments)
+
+Daily: Reminder 1-2 days before
+
+Hourly: Final reminder 2-4 hours before
+
+Template Example:

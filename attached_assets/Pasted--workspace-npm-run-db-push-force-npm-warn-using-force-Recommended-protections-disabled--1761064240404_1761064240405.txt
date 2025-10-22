@@ -1,0 +1,481 @@
+~/workspace$ npm run db:push --force
+npm warn using --force Recommended protections disabled.
+
+> eye-hospital-management-system@1.0.0 db:push
+> drizzle-kit push
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/runner/workspace/drizzle.config.ts'
+Using 'pg' driver for database querying
+[✓] Pulling schema from database...
++ branches table will be created
++ claims_tracking table will be created
++ doctor_pricing table will be created
++ doctor_schedules table will be created
++ document_types table will be created
++ patient_documents table will be created
++ pre_authorizations table will be created
++ pricing_packages table will be created
++ rate_cards table will be created
++ schedule_exceptions table will be created
++ service_categories table will be created
++ staff_roles table will be created
++ staff_users table will be created
++ surgery_pricing table will be created
++ surgery_types table will be created
+--- all table conflicts resolved ---
+
+
++ scheme_card_number column will be created
+
++ scheme_valid_from column will be created
+
++ scheme_valid_to column will be created
+
++ eligibility_status column will be created
+
++ dependent_type column will be created
+
++ employee_designation column will be created
+
++ camp_name column will be created
+
++ camp_date column will be created
+--- all columns conflicts in patient table resolved ---
+
+· You're about to add patient_upi_unique unique constraint to the table, which contains 11 items. If this statement fails, you will receive an error from the database. Do you want to truncate patient table?
+
+· You're about to add patient_entra_object_id_unique unique constraint to the table, which contains 11 items. If this statement fails, you will receive an error from the database. Do you want to truncate patient table?
+
+· You're about to add link_token_token_hash_unique unique constraint to the table, which contains 11 items. If this statement fails, you will receive an error from the database. Do you want to truncate link_token table?
+
+· You're about to add patient_sessions_session_token_unique unique constraint to the table, which contains 44 items. If this statement fails, you will receive an error from the database. Do you want to truncate patient_sessions table?
+
+· You're about to add doctors_email_unique unique constraint to the table, which contains 1 items. If this statement fails, you will receive an error from the database. Do you want to truncate doctors table?
+
+· You're about to add doctors_license_number_unique unique constraint to the table, which contains 1 items. If this statement fails, you will receive an error from the database. Do you want to truncate doctors table?
+
+
+ Warning  You are about to execute current statements:
+
+CREATE TABLE "branches" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "branch_name" varchar(255) NOT NULL,
+    "address" text NOT NULL,
+    "city" varchar(100) NOT NULL,
+    "state" varchar(100) NOT NULL,
+    "postal_code" varchar(20),
+    "phone" varchar(20) NOT NULL,
+    "email" varchar(255),
+    "working_hours" jsonb,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "claims_tracking" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "patient_id" uuid NOT NULL,
+    "appointment_id" integer,
+    "billing_id" integer,
+    "claim_type" varchar(50) NOT NULL,
+    "submission_method" varchar(50) NOT NULL,
+    "claim_amount" numeric(10, 2) NOT NULL,
+    "claim_status" varchar(50) DEFAULT 'pending',
+    "submitted_date" timestamp,
+    "approved_date" timestamp,
+    "paid_date" timestamp,
+    "reimbursement_amount" numeric(10, 2),
+    "rejection_reason" text,
+    "submitted_by_staff_id" integer,
+    "claim_documents" jsonb,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "doctor_pricing" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "doctor_id" integer NOT NULL,
+    "service_id" integer,
+    "custom_price" numeric(10, 2) NOT NULL,
+    "effective_from" timestamp NOT NULL,
+    "effective_to" timestamp,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "doctor_schedules" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "doctor_id" integer NOT NULL,
+    "branch_id" integer NOT NULL,
+    "day_of_week" integer NOT NULL,
+    "start_time" varchar(10) NOT NULL,
+    "end_time" varchar(10) NOT NULL,
+    "slot_duration_minutes" integer DEFAULT 15,
+    "is_available" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "document_types" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "patient_type" varchar(50) NOT NULL,
+    "document_name" varchar(255) NOT NULL,
+    "is_required" boolean DEFAULT true,
+    "allowed_file_types" varchar(100) DEFAULT 'jpg,jpeg,png,pdf',
+    "max_file_size_mb" integer DEFAULT 5,
+    "expiry_required" boolean DEFAULT false,
+    "description" text,
+    "created_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "patient_documents" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "patient_id" uuid NOT NULL,
+    "document_type_id" integer,
+    "document_type" varchar(100) NOT NULL,
+    "file_url" text NOT NULL,
+    "file_name" varchar(255) NOT NULL,
+    "mime_type" varchar(100) NOT NULL,
+    "file_size_bytes" integer NOT NULL,
+    "upload_date" timestamp DEFAULT now(),
+    "verification_status" varchar(50) DEFAULT 'pending',
+    "verified_by_staff_id" integer,
+    "verification_date" timestamp,
+    "rejection_reason" text,
+    "is_expired" boolean DEFAULT false,
+    "expiry_date" timestamp,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "pre_authorizations" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "patient_id" uuid NOT NULL,
+    "appointment_id" integer,
+    "insurance_company" varchar(255) NOT NULL,
+    "policy_number" varchar(100) NOT NULL,
+    "requested_amount" numeric(10, 2) NOT NULL,
+    "approved_amount" numeric(10, 2),
+    "status" varchar(50) DEFAULT 'pending',
+    "request_date" timestamp DEFAULT now(),
+    "approval_date" timestamp,
+    "expiry_date" timestamp,
+    "reference_number" varchar(100),
+    "staff_notes" text,
+    "created_by_staff_id" integer,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "pricing_packages" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "package_name" varchar(255) NOT NULL,
+    "description" text,
+    "included_services" jsonb,
+    "total_price" numeric(10, 2) NOT NULL,
+    "discount_percentage" numeric(5, 2),
+    "validity_days" integer DEFAULT 30,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "rate_cards" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "service_name" varchar(255) NOT NULL,
+    "category_id" integer NOT NULL,
+    "specialty" varchar(100),
+    "base_price" numeric(10, 2) NOT NULL,
+    "effective_from" timestamp NOT NULL,
+    "effective_to" timestamp,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "schedule_exceptions" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "doctor_id" integer NOT NULL,
+    "branch_id" integer,
+    "exception_date" timestamp NOT NULL,
+    "reason" varchar(255) NOT NULL,
+    "is_blocked" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "service_categories" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "category_name" varchar(100) NOT NULL,
+    "description" text,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "staff_roles" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "role_name" varchar(50) NOT NULL,
+    "permissions" jsonb,
+    "description" text,
+    "created_at" timestamp DEFAULT now(),
+    CONSTRAINT "staff_roles_role_name_unique" UNIQUE("role_name")
+);
+
+CREATE TABLE "staff_users" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "email" varchar(255) NOT NULL,
+    "first_name" varchar(100) NOT NULL,
+    "last_name" varchar(100) NOT NULL,
+    "phone" varchar(20),
+    "role" varchar(50) NOT NULL,
+    "department" varchar(100),
+    "branch_id" integer,
+    "is_active" boolean DEFAULT true,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now(),
+    CONSTRAINT "staff_users_email_unique" UNIQUE("email")
+);
+
+CREATE TABLE "surgery_pricing" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "surgery_name" varchar(255) NOT NULL,
+    "surgery_code" varchar(50),
+    "specialty" varchar(100) NOT NULL,
+    "base_price" numeric(10, 2) NOT NULL,
+    "package_available" boolean DEFAULT false,
+    "estimated_duration" integer,
+    "requires_pre_auth" boolean DEFAULT false,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+);
+
+CREATE TABLE "surgery_types" (
+    "id" serial PRIMARY KEY NOT NULL,
+    "surgery_name" varchar(255) NOT NULL,
+    "specialty" varchar(100) NOT NULL,
+    "estimated_duration" integer,
+    "requires_pre_auth" boolean DEFAULT false,
+    "description" text,
+    "created_at" timestamp DEFAULT now()
+);
+
+ALTER TABLE "patient_mfa_config" DISABLE ROW LEVEL SECURITY;
+ALTER TABLE "mfa_verification_attempts" DISABLE ROW LEVEL SECURITY;
+ALTER TABLE "patient_guardian_relationship" DISABLE ROW LEVEL SECURITY;
+DROP VIEW "public"."consent_audit_report";
+DROP VIEW "public"."mfa_statistics";
+DROP VIEW "public"."incomplete_patient_profiles";
+DROP VIEW "public"."duplicate_phone_numbers";
+DROP VIEW "public"."duplicate_emails";
+DROP VIEW "public"."recent_login_activity";
+DROP VIEW "public"."failed_mfa_attempts";
+DROP VIEW "public"."patient_export_view";
+DROP TABLE "patient_mfa_config" CASCADE;
+DROP TABLE "mfa_verification_attempts" CASCADE;
+DROP TABLE "patient_guardian_relationship" CASCADE;
+ALTER TABLE "patient" DROP CONSTRAINT "patient_upi_key";
+ALTER TABLE "patient" DROP CONSTRAINT "patient_entra_object_id_key";
+ALTER TABLE "link_token" DROP CONSTRAINT "link_token_token_hash_key";
+ALTER TABLE "patient_sessions" DROP CONSTRAINT "patient_sessions_session_token_key";
+ALTER TABLE "patient_pin" DROP CONSTRAINT "patient_pin_patient_id_key";
+ALTER TABLE "doctors" DROP CONSTRAINT "doctors_email_key";
+ALTER TABLE "doctors" DROP CONSTRAINT "doctors_license_number_key";
+ALTER TABLE "external_identities" DROP CONSTRAINT "external_identities_provider_provider_sub_key";
+ALTER TABLE "auth_identity" DROP CONSTRAINT "auth_identity_patient_id_fkey";
+
+ALTER TABLE "link_token" DROP CONSTRAINT "link_token_patient_id_fkey";
+
+ALTER TABLE "patient_sessions" DROP CONSTRAINT "patient_sessions_patient_id_fkey";
+
+ALTER TABLE "patient_pin" DROP CONSTRAINT "patient_pin_patient_id_fkey";
+
+ALTER TABLE "duplicate_candidates" DROP CONSTRAINT "duplicate_candidates_patient_a_id_fkey";
+
+ALTER TABLE "duplicate_candidates" DROP CONSTRAINT "duplicate_candidates_patient_b_id_fkey";
+
+ALTER TABLE "appointments" DROP CONSTRAINT "appointments_patient_id_fkey";
+
+ALTER TABLE "appointments" DROP CONSTRAINT "appointments_doctor_id_fkey";
+
+ALTER TABLE "medical_records" DROP CONSTRAINT "medical_records_patient_id_fkey";
+
+ALTER TABLE "medical_records" DROP CONSTRAINT "medical_records_doctor_id_fkey";
+
+ALTER TABLE "medical_records" DROP CONSTRAINT "medical_records_appointment_id_fkey";
+
+ALTER TABLE "billing_records" DROP CONSTRAINT "billing_records_patient_id_fkey";
+
+ALTER TABLE "billing_records" DROP CONSTRAINT "billing_records_appointment_id_fkey";
+
+ALTER TABLE "duplicate_adjudication" DROP CONSTRAINT "duplicate_adjudication_patient_a_id_fkey";
+
+ALTER TABLE "duplicate_adjudication" DROP CONSTRAINT "duplicate_adjudication_patient_b_id_fkey";
+
+ALTER TABLE "patient_merge_audit" DROP CONSTRAINT "patient_merge_audit_source_patient_id_fkey";
+
+ALTER TABLE "patient_merge_audit" DROP CONSTRAINT "patient_merge_audit_target_patient_id_fkey";
+
+ALTER TABLE "patient_identity_documents" DROP CONSTRAINT "patient_identity_documents_patient_id_fkey";
+
+ALTER TABLE "patient_consents" DROP CONSTRAINT "patient_consents_patient_id_fkey";
+
+ALTER TABLE "family_access" DROP CONSTRAINT "family_access_patient_id_fkey";
+
+ALTER TABLE "family_access" DROP CONSTRAINT "family_access_guardian_patient_id_fkey";
+
+ALTER TABLE "users" DROP CONSTRAINT "users_patient_id_fkey";
+
+ALTER TABLE "credentials" DROP CONSTRAINT "credentials_user_id_fkey";
+
+ALTER TABLE "external_identities" DROP CONSTRAINT "external_identities_user_id_fkey";
+
+ALTER TABLE "proxy_access" DROP CONSTRAINT "proxy_access_patient_id_fkey";
+
+ALTER TABLE "proxy_access" DROP CONSTRAINT "proxy_access_delegate_user_id_fkey";
+
+ALTER TABLE "proxy_access" DROP CONSTRAINT "proxy_access_granted_by_user_id_fkey";
+
+ALTER TABLE "verification_evidence" DROP CONSTRAINT "verification_evidence_patient_id_fkey";
+
+ALTER TABLE "staff_invites" DROP CONSTRAINT "staff_invites_patient_id_fkey";
+
+ALTER TABLE "empi_records" DROP CONSTRAINT "empi_records_patient_id_fkey";
+
+ALTER TABLE "merge_tickets" DROP CONSTRAINT "merge_tickets_source_patient_id_fkey";
+
+ALTER TABLE "merge_tickets" DROP CONSTRAINT "merge_tickets_target_patient_id_fkey";
+
+ALTER TABLE "failed_login_attempts" DROP CONSTRAINT "failed_login_attempts_patient_id_fkey";
+
+DROP INDEX "idx_patient_blocking_key";
+DROP INDEX "idx_patient_dob";
+DROP INDEX "idx_patient_email";
+DROP INDEX "idx_patient_empi_status";
+DROP INDEX "idx_patient_first_name_trgm";
+DROP INDEX "idx_patient_full_name_trgm";
+DROP INDEX "idx_patient_govt_id";
+DROP INDEX "idx_patient_last_name_trgm";
+DROP INDEX "idx_patient_phone";
+DROP INDEX "idx_patient_upi";
+DROP INDEX "idx_sessions_expires";
+DROP INDEX "idx_sessions_patient";
+DROP INDEX "idx_sessions_token";
+DROP INDEX "idx_hipaa_audit_action";
+DROP INDEX "idx_hipaa_audit_patient";
+DROP INDEX "idx_hipaa_audit_timestamp";
+DROP INDEX "idx_appointments_date";
+DROP INDEX "idx_appointments_doctor";
+DROP INDEX "idx_appointments_patient";
+DROP INDEX "idx_medical_records_date";
+DROP INDEX "idx_medical_records_patient";
+DROP INDEX "idx_billing_patient";
+DROP INDEX "idx_billing_status";
+DROP INDEX "idx_patient_consents_granted";
+DROP INDEX "idx_patient_consents_patient";
+DROP INDEX "idx_patient_consents_type";
+DROP INDEX "idx_users_email";
+DROP INDEX "idx_users_phone";
+DROP INDEX "idx_audit_actor";
+DROP INDEX "idx_audit_patient";
+DROP INDEX "idx_audit_timestamp";
+ALTER TABLE "appointments" ALTER COLUMN "duration" SET DEFAULT 15;
+ALTER TABLE "failed_login_attempts" ALTER COLUMN "last_attempt_at" SET DEFAULT now();
+ALTER TABLE "failed_login_attempts" ALTER COLUMN "created_at" SET DEFAULT now();
+ALTER TABLE "failed_login_attempts" ALTER COLUMN "updated_at" SET DEFAULT now();
+ALTER TABLE "patient" ADD COLUMN "scheme_card_number" varchar(100);
+ALTER TABLE "patient" ADD COLUMN "scheme_valid_from" timestamp;
+ALTER TABLE "patient" ADD COLUMN "scheme_valid_to" timestamp;
+ALTER TABLE "patient" ADD COLUMN "eligibility_status" varchar(50) DEFAULT 'pending';
+ALTER TABLE "patient" ADD COLUMN "dependent_type" varchar(50);
+ALTER TABLE "patient" ADD COLUMN "employee_designation" varchar(100);
+ALTER TABLE "patient" ADD COLUMN "camp_name" varchar(255);
+ALTER TABLE "patient" ADD COLUMN "camp_date" timestamp;
+ALTER TABLE "doctors" ADD COLUMN "profile_photo" text;
+ALTER TABLE "doctors" ADD COLUMN "rating" numeric(3, 2);
+ALTER TABLE "doctors" ADD COLUMN "consultation_types" jsonb;
+ALTER TABLE "appointments" ADD COLUMN "branch_id" integer;
+ALTER TABLE "appointments" ADD COLUMN "appointment_time" varchar(10);
+ALTER TABLE "appointments" ADD COLUMN "appointment_category" varchar(50) DEFAULT 'OP';
+ALTER TABLE "appointments" ADD COLUMN "consultation_type" varchar(50) DEFAULT 'in-person';
+ALTER TABLE "appointments" ADD COLUMN "patient_type_at_booking" varchar(50);
+ALTER TABLE "appointments" ADD COLUMN "estimated_cost" numeric(10, 2);
+ALTER TABLE "appointments" ADD COLUMN "scheme_discount" numeric(10, 2);
+ALTER TABLE "appointments" ADD COLUMN "patient_payable" numeric(10, 2);
+ALTER TABLE "appointments" ADD COLUMN "final_cost" numeric(10, 2);
+ALTER TABLE "appointments" ADD COLUMN "booked_by_staff_id" integer;
+ALTER TABLE "appointments" ADD COLUMN "booked_by_type" varchar(50) DEFAULT 'patient';
+ALTER TABLE "appointments" ADD COLUMN "documents_verified" boolean DEFAULT false;
+ALTER TABLE "claims_tracking" ADD CONSTRAINT "claims_tracking_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "claims_tracking" ADD CONSTRAINT "claims_tracking_appointment_id_appointments_id_fk" FOREIGN KEY ("appointment_id") REFERENCES "public"."appointments"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "claims_tracking" ADD CONSTRAINT "claims_tracking_billing_id_billing_records_id_fk" FOREIGN KEY ("billing_id") REFERENCES "public"."billing_records"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "claims_tracking" ADD CONSTRAINT "claims_tracking_submitted_by_staff_id_staff_users_id_fk" FOREIGN KEY ("submitted_by_staff_id") REFERENCES "public"."staff_users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "doctor_pricing" ADD CONSTRAINT "doctor_pricing_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "doctor_pricing" ADD CONSTRAINT "doctor_pricing_service_id_rate_cards_id_fk" FOREIGN KEY ("service_id") REFERENCES "public"."rate_cards"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "doctor_schedules" ADD CONSTRAINT "doctor_schedules_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "doctor_schedules" ADD CONSTRAINT "doctor_schedules_branch_id_branches_id_fk" FOREIGN KEY ("branch_id") REFERENCES "public"."branches"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient_documents" ADD CONSTRAINT "patient_documents_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient_documents" ADD CONSTRAINT "patient_documents_document_type_id_document_types_id_fk" FOREIGN KEY ("document_type_id") REFERENCES "public"."document_types"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "pre_authorizations" ADD CONSTRAINT "pre_authorizations_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "pre_authorizations" ADD CONSTRAINT "pre_authorizations_appointment_id_appointments_id_fk" FOREIGN KEY ("appointment_id") REFERENCES "public"."appointments"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "pre_authorizations" ADD CONSTRAINT "pre_authorizations_created_by_staff_id_staff_users_id_fk" FOREIGN KEY ("created_by_staff_id") REFERENCES "public"."staff_users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "rate_cards" ADD CONSTRAINT "rate_cards_category_id_service_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."service_categories"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "schedule_exceptions" ADD CONSTRAINT "schedule_exceptions_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "schedule_exceptions" ADD CONSTRAINT "schedule_exceptions_branch_id_branches_id_fk" FOREIGN KEY ("branch_id") REFERENCES "public"."branches"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "staff_users" ADD CONSTRAINT "staff_users_branch_id_branches_id_fk" FOREIGN KEY ("branch_id") REFERENCES "public"."branches"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "auth_identity" ADD CONSTRAINT "auth_identity_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "link_token" ADD CONSTRAINT "link_token_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient_sessions" ADD CONSTRAINT "patient_sessions_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient_pin" ADD CONSTRAINT "patient_pin_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "duplicate_candidates" ADD CONSTRAINT "duplicate_candidates_patient_a_id_patient_patient_id_fk" FOREIGN KEY ("patient_a_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "duplicate_candidates" ADD CONSTRAINT "duplicate_candidates_patient_b_id_patient_patient_id_fk" FOREIGN KEY ("patient_b_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "appointments" ADD CONSTRAINT "appointments_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "appointments" ADD CONSTRAINT "appointments_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "appointments" ADD CONSTRAINT "appointments_branch_id_branches_id_fk" FOREIGN KEY ("branch_id") REFERENCES "public"."branches"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "medical_records" ADD CONSTRAINT "medical_records_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "medical_records" ADD CONSTRAINT "medical_records_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "medical_records" ADD CONSTRAINT "medical_records_appointment_id_appointments_id_fk" FOREIGN KEY ("appointment_id") REFERENCES "public"."appointments"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "billing_records" ADD CONSTRAINT "billing_records_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "billing_records" ADD CONSTRAINT "billing_records_appointment_id_appointments_id_fk" FOREIGN KEY ("appointment_id") REFERENCES "public"."appointments"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "duplicate_adjudication" ADD CONSTRAINT "duplicate_adjudication_patient_a_id_patient_patient_id_fk" FOREIGN KEY ("patient_a_id") REFERENCES "public"."patient"("patient_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "duplicate_adjudication" ADD CONSTRAINT "duplicate_adjudication_patient_b_id_patient_patient_id_fk" FOREIGN KEY ("patient_b_id") REFERENCES "public"."patient"("patient_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "patient_merge_audit" ADD CONSTRAINT "patient_merge_audit_source_patient_id_patient_patient_id_fk" FOREIGN KEY ("source_patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "patient_merge_audit" ADD CONSTRAINT "patient_merge_audit_target_patient_id_patient_patient_id_fk" FOREIGN KEY ("target_patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "patient_identity_documents" ADD CONSTRAINT "patient_identity_documents_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient_consents" ADD CONSTRAINT "patient_consents_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "family_access" ADD CONSTRAINT "family_access_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "family_access" ADD CONSTRAINT "family_access_guardian_patient_id_patient_patient_id_fk" FOREIGN KEY ("guardian_patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "users" ADD CONSTRAINT "users_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "credentials" ADD CONSTRAINT "credentials_user_id_users_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("user_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "external_identities" ADD CONSTRAINT "external_identities_user_id_users_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("user_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "proxy_access" ADD CONSTRAINT "proxy_access_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "proxy_access" ADD CONSTRAINT "proxy_access_delegate_user_id_users_user_id_fk" FOREIGN KEY ("delegate_user_id") REFERENCES "public"."users"("user_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "proxy_access" ADD CONSTRAINT "proxy_access_granted_by_user_id_users_user_id_fk" FOREIGN KEY ("granted_by_user_id") REFERENCES "public"."users"("user_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "verification_evidence" ADD CONSTRAINT "verification_evidence_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "staff_invites" ADD CONSTRAINT "staff_invites_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "empi_records" ADD CONSTRAINT "empi_records_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "merge_tickets" ADD CONSTRAINT "merge_tickets_source_patient_id_patient_patient_id_fk" FOREIGN KEY ("source_patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "merge_tickets" ADD CONSTRAINT "merge_tickets_target_patient_id_patient_patient_id_fk" FOREIGN KEY ("target_patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE restrict ON UPDATE no action;
+ALTER TABLE "failed_login_attempts" ADD CONSTRAINT "failed_login_attempts_patient_id_patient_patient_id_fk" FOREIGN KEY ("patient_id") REFERENCES "public"."patient"("patient_id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "patient" DROP COLUMN "guardian_relationship";
+ALTER TABLE "patient" ADD CONSTRAINT "patient_upi_unique" UNIQUE("upi");
+ALTER TABLE "patient" ADD CONSTRAINT "patient_entra_object_id_unique" UNIQUE("entra_object_id");
+ALTER TABLE "link_token" ADD CONSTRAINT "link_token_token_hash_unique" UNIQUE("token_hash");
+ALTER TABLE "patient_sessions" ADD CONSTRAINT "patient_sessions_session_token_unique" UNIQUE("session_token");
+ALTER TABLE "patient_pin" ADD CONSTRAINT "patient_pin_patient_id_unique" UNIQUE("patient_id");
+ALTER TABLE "doctors" ADD CONSTRAINT "doctors_email_unique" UNIQUE("email");
+ALTER TABLE "doctors" ADD CONSTRAINT "doctors_license_number_unique" UNIQUE("license_number");
+
+ Warning  Found data-loss statements:
+· You're about to delete guardian_relationship column in patient table with 11 items
+
+THIS ACTION WILL CAUSE DATA LOSS AND CANNOT BE REVERTED
+
+Do you still want to push changes?
+[x] All changes were aborted
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+npm notice To update run: npm install -g npm@11.6.2
+npm notice
+~/workspace$ ^C
+~/workspace$ 

@@ -1,0 +1,47 @@
+~/workspace$ # 1. Remove the current lock file if it exists
+rm -f .git/index.lock
+
+# 2. Check current remote (it's pointing to a different repo)
+git remote -v
+
+# 3. Update the remote to point to your edenforge repository
+git remote set-url origin https://github.com/edenforge-eyecare/eden-eyecare.git
+
+# 4. Create and switch to dev branch
+git checkout -b dev
+
+# 5. Add all changes
+git add .
+
+# 6. Commit with descriptive message
+git commit -m "feat: Implement doctor holiday/exception checking in availability API
+
+- Updated ScheduleException model to match database schema (is_blocked, is_available)
+- Implemented holiday/exception blocking for doctor availability
+- Fixed PostgreSQL date comparison with ::date type casting
+- Disabled booked slot checking due to schema inconsistency (appointments.doctor_id integer vs branch_doctors.doctor_id varchar)
+- All time operations use HH:mm format for consistency
+- Holiday blocking fully functional and tested"
+
+# 7. Push to remote dev branch
+git push -u origin dev
+origin  https://github.com/edenforge-eyecare/eden-eyecare.git (fetch)
+origin  https://github.com/edenforge-eyecare/eden-eyecare.git (push)
+repl-97365f3a-76f8-42dd-aa23-e827d81eb866   97365f3a-76f8-42dd-aa23-e827d81eb866@ssh.v1.replit.dev:. (fetch)
+repl-97365f3a-76f8-42dd-aa23-e827d81eb866   97365f3a-76f8-42dd-aa23-e827d81eb866@ssh.v1.replit.dev:. (push)
+fatal: a branch named 'dev' already exists
+On branch dev
+nothing to commit, working tree clean
+Enumerating objects: 2777, done.
+Counting objects: 100% (2777/2777), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (2372/2372), done.
+Writing objects: 100% (2777/2777), 51.01 MiB | 5.72 MiB/s, done.
+Total 2777 (delta 1493), reused 650 (delta 93), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1493/1493), done.
+remote: fatal: did not receive expected object 5dfb766f6bb50ea2a860282e4abf5f3824f2495d
+error: remote unpack failed: index-pack failed
+To https://github.com/edenforge-eyecare/eden-eyecare.git
+ ! [remote rejected] dev -> dev (failed)
+error: failed to push some refs to 'https://github.com/edenforge-eyecare/eden-eyecare.git'
+~/workspace$ 

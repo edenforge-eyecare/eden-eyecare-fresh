@@ -1,0 +1,4 @@
+packages:
+  - "apps/patient-portal-web"
+  - "packages/*"
+  - "microservices/*"
